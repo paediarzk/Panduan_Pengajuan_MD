@@ -3,6 +3,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
+
 /* Layout: sticky tab bar, one view per case: route chips, step flow, copyable email, checklist */
 :root{
   --bg:#f4f5f8; --surface:#ffffff; --fg:#1b2230; --muted:#5b6579; --line:#dde1ea; --soft:#eceff5;
@@ -93,6 +94,7 @@ tr:last-child td{border-bottom:0}
 .badge{display:inline-block;color:var(--c);border:1px solid var(--c);border-radius:99px;padding:1px 9px;font-weight:600;font-size:.78rem;white-space:nowrap}
 .secrow td{background:var(--soft);font-family:var(--font-d);font-weight:600}
 .small{font-size:.84rem;color:var(--muted)}
+h4.mt{font-family:var(--font-d);font-size:.95rem;margin:18px 0 8px;color:var(--c)}
 .legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 @media (max-width:520px){.kv{grid-template-columns:1fr;gap:2px}.kv>span:nth-child(odd){padding-top:8px}h1{font-size:1.4rem}}
 @media (prefers-reduced-motion:no-preference){.view.on{animation:f .18s ease-out}@keyframes f{from{opacity:.4}to{opacity:1}}}
@@ -101,141 +103,158 @@ tr:last-child td{border-bottom:0}
 <div class="wrap">
 <header>
   <span class="pill">Master Data</span>
-  <h1 style="margin-top:8px">Panduan Pengajuan ke MD</h1>
-  <p class="sub">Dua kasus: reaktivasi customer lost dan perubahan data Closio. Pilih kasusnya, ikuti alur, lalu salin format email dan isi bagian yang berwarna kuning.</p>
+  <h1 style="margin-top:8px">Panduan Pengajuan Perubahan Data Customer</h1>
+  <p class="sub">Reaktivasi customer lost dan perubahan data Closio. Pilih kasusnya, ikuti alur, lalu salin format email dan isi bagian yang berwarna kuning.</p>
 </header>
 </div>
 <nav><div class="row" id="tabs"></div></nav>
 <div class="wrap"><main id="main"></main></div>
 
 <script>
-const FIELDS = [{"sec": "Informasi Umum", "field": "Nama Toko", "route": "jso", "appr": ["CC Staff", "CC Coor"], "note": "KYC ulang ke Owner/PIC", "sap": true}, {"sec": "Informasi Umum", "field": "Nama Pemilik Toko", "route": "regist", "appr": [], "note": "", "sap": true}, {"sec": "Informasi Umum", "field": "Nomor Telepon", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke nomor lama", "sap": true}, {"sec": "Informasi Umum", "field": "Alamat email", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke Owner/PIC", "sap": true}, {"sec": "Informasi Umum", "field": "Pin Poin Lokasi Toko", "route": "regist", "appr": [], "note": "KYC ulang ke Owner/PIC; MD bisa edit, hanya untuk relokasi toko", "sap": false}, {"sec": "Informasi Umum", "field": "Alamat Toko", "route": "regist", "appr": [], "note": "KYC ulang ke Owner/PIC; MD bisa edit, hanya untuk relokasi toko", "sap": true}, {"sec": "Informasi Umum", "field": "Foto Toko", "route": "jso", "appr": ["CC Staff", "CC Coor"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Nomor KTP yang diregistrasi sebagai mitra sebelumnya (induk)", "route": "regist", "appr": [], "note": "", "sap": true}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload KTP yang diregistrasi sebagai mitra sebelumnya (induk)", "route": "regist", "appr": [], "note": "", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Nomor NPWP yang diregistrasi sebagai mitra sebelumnya (induk)", "route": "regist", "appr": [], "note": "", "sap": true}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload NPWP yang diregistrasi sebagai mitra sebelumnya (induk)", "route": "regist", "appr": [], "note": "", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Channel", "route": "ba", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "BA Pindah Channel", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Segmentasi Usaha", "route": "ba", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "BA Pindah Segmen", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Nama Bisnis", "route": "filemon", "appr": [], "note": "", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Alamat Kantor", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Nomor Telepon Kantor", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke nomor lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload NPWP", "route": "regist", "appr": [], "note": "", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload NIB/SIUP", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload Akta Pendirian atau Akta Perubahan dengan susunan direksi terakhir", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "nama penanggung jawab", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke PIC lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "nomor telepon penanggung jawab", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke nomor lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "jabatan penanggung jawab", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke PIC lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Nomor Telepon Pemilik", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke nomor lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload KTP Owner", "route": "regist", "appr": [], "note": "", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Alamat Pemilik (jika berbeda dengan KTP)", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload Foto Toko & Selfie dengan Owner & Rumah", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "surat syarat ketentuan jual beli", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Surat Konfirmasi Tambah Outlet", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload KTP Direksi/Owner atau KTP penanggung Jawab", "route": "regist", "appr": [], "note": "", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Surat Kuasa", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload foto tempat usaha, selfie dengan direksi/owner,penanggung jawab", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Nama Penanggung jawab", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke PIC lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Nomor Telepon Penanggung Jawab", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke nomor lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Jabatan penanggung jawab", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke PIC lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Surat syarat dan ketentuan jual beli", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Surat Konfirmasi Tambah Outlet", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Operasional dan Logistik", "field": "Unit", "route": "none", "appr": [], "note": "", "sap": false}, {"sec": "Informasi Operasional dan Logistik", "field": "Longlat & Alamat Kirim", "route": "regist", "appr": [], "note": "", "sap": false}, {"sec": "Informasi Operasional dan Logistik", "field": "Jenis truk yang bisa masuk", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Informasi Operasional dan Logistik", "field": "Waktu Penerimaan Barang", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Informasi Operasional dan Logistik", "field": "Lama Penerimaan Barang", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Informasi Operasional dan Logistik", "field": "Keterangan Tambahan", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Besaran Plafond", "route": "ba", "appr": [], "note": "BA Perubahan Plafon & TOP", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Jangka Waktu Pembayaran", "route": "ba", "appr": [], "note": "BA Perubahan Plafon & TOP", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Jangka Waktu Dihitung dari (terima barang/tukar faktur)", "route": "ba", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "BA Perubahan Plafon & TOP", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Jaminan", "route": "none", "appr": [], "note": "", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Dokumen Penagihan", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": true}, {"sec": "Pengajuan Kredit dan Detail", "field": "Kategori Metode TTF (diisi oleh CC)", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": true}, {"sec": "Pengajuan Kredit dan Detail", "field": "Dokumen yang Dibawa Driver (Surat Jalan wajib diisi)", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": true}, {"sec": "Pengajuan Kredit dan Detail", "field": "Dokumen yang harus dibawa kembali driver (Surat Jalan wajib diisi)", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": true}, {"sec": "Pengajuan Kredit dan Detail", "field": "Metode Penukaran Faktur", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Nomor wa/email untuk tukar faktur", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Apakah dokumen di upload ke website atau google drive customer", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Link Website atau Google Drive Customer", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Apakah Dokumen Fisik Tetap Dikirim", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Atas Nama untuk Surat Jalan dan Invoice", "route": "ttf", "appr": [], "note": "", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Tipe Pembayaran", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Waktu dan Detail Penagihan", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Catatan", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "Jumlah Karyawan", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "Jenis Produk", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "Rata2 Transaksi Pembelian per Bulan (Ton)", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "Rata2 Transaksi Pembelian per Bulan (Rp)", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "Brand", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "Place of Business", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "Lama Usaha Berdiri", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "No. of Outlet", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "No. of Regions", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}];
+const FIELDS = [{"sec": "Informasi Umum", "field": "Nama Toko", "route": "jso", "appr": ["CC Staff", "CC Coor"], "note": "KYC ulang ke Owner/PIC", "sap": true}, {"sec": "Informasi Umum", "field": "Nama Pemilik Toko", "route": "regist", "appr": [], "note": "", "sap": true}, {"sec": "Informasi Umum", "field": "Nomor Telepon", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke nomor lama", "sap": true}, {"sec": "Informasi Umum", "field": "Alamat email", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke Owner/PIC", "sap": true}, {"sec": "Informasi Umum", "field": "Pin Poin Lokasi Toko", "route": "regist", "appr": [], "note": "KYC ulang ke Owner/PIC; MD bisa edit, hanya untuk relokasi toko", "sap": false}, {"sec": "Informasi Umum", "field": "Alamat Toko", "route": "regist", "appr": [], "note": "KYC ulang ke Owner/PIC; MD bisa edit, hanya untuk relokasi toko", "sap": true}, {"sec": "Informasi Umum", "field": "Foto Toko", "route": "jso", "appr": ["CC Staff", "CC Coor"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Nomor KTP yang diregistrasi sebagai mitra sebelumnya (induk)", "route": "regist", "appr": [], "note": "", "sap": true}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload KTP yang diregistrasi sebagai mitra sebelumnya (induk)", "route": "regist", "appr": [], "note": "", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Nomor NPWP yang diregistrasi sebagai mitra sebelumnya (induk)", "route": "regist", "appr": [], "note": "", "sap": true}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload NPWP yang diregistrasi sebagai mitra sebelumnya (induk)", "route": "regist", "appr": [], "note": "", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Channel", "route": "ba", "appr": ["RSO/KAO", "HoC", "Sales Analyst", "Head of KA/HORE/GS"], "note": "BA Pindah Channel; sebut PIC lama & baru", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Segmentasi Usaha", "route": "ba", "appr": ["RSO/KAO", "HoC", "Sales Analyst", "Head of KA/HORE/GS"], "note": "BA Pindah Segmen; sebut PIC lama & baru", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Nama Bisnis", "route": "none", "appr": [], "note": "Diajukan oleh HoC → Sales Analyst → MD. Sales cukup info ke HoC (tidak harus tertulis)", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Alamat Kantor", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Nomor Telepon Kantor", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke nomor lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload NPWP", "route": "regist", "appr": [], "note": "", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload NIB/SIUP", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload Akta Pendirian atau Akta Perubahan dengan susunan direksi terakhir", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "nama penanggung jawab", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke PIC lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "nomor telepon penanggung jawab", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke nomor lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "jabatan penanggung jawab", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke PIC lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Nomor Telepon Pemilik", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke nomor lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload KTP Owner", "route": "regist", "appr": [], "note": "", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Alamat Pemilik (jika berbeda dengan KTP)", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload Foto Toko & Selfie dengan Owner & Rumah", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "surat syarat ketentuan jual beli", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Surat Konfirmasi Tambah Outlet", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload KTP Direksi/Owner atau KTP penanggung Jawab", "route": "regist", "appr": [], "note": "", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Surat Kuasa", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Upload foto tempat usaha, selfie dengan direksi/owner,penanggung jawab", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Nama Penanggung jawab", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke PIC lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Nomor Telepon Penanggung Jawab", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke nomor lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Jabatan penanggung jawab", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC ulang ke PIC lama", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Surat syarat dan ketentuan jual beli", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Bisnis, Pemilik, & Penanggung Jawab", "field": "Surat Konfirmasi Tambah Outlet", "route": "jso", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "KYC perubahan informasi", "sap": false}, {"sec": "Informasi Operasional dan Logistik", "field": "Unit", "route": "none", "appr": [], "note": "", "sap": false}, {"sec": "Informasi Operasional dan Logistik", "field": "Longlat & Alamat Kirim", "route": "regist", "appr": [], "note": "", "sap": false}, {"sec": "Informasi Operasional dan Logistik", "field": "Jenis truk yang bisa masuk", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Informasi Operasional dan Logistik", "field": "Waktu Penerimaan Barang", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Informasi Operasional dan Logistik", "field": "Lama Penerimaan Barang", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Informasi Operasional dan Logistik", "field": "Keterangan Tambahan", "route": "direct", "appr": ["RSO/KAO", "CC Staff", "CC Coor", "HoC"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Besaran Plafond", "route": "ba", "appr": [], "note": "BA Perubahan Plafon & TOP", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Jangka Waktu Pembayaran", "route": "ba", "appr": [], "note": "BA Perubahan Plafon & TOP", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Jangka Waktu Dihitung dari (terima barang/tukar faktur)", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Jaminan", "route": "none", "appr": [], "note": "", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Dokumen Penagihan", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": true}, {"sec": "Pengajuan Kredit dan Detail", "field": "Kategori Metode TTF (diisi oleh CC)", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": true}, {"sec": "Pengajuan Kredit dan Detail", "field": "Dokumen yang Dibawa Driver (Surat Jalan wajib diisi)", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": true}, {"sec": "Pengajuan Kredit dan Detail", "field": "Dokumen yang harus dibawa kembali driver (Surat Jalan wajib diisi)", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": true}, {"sec": "Pengajuan Kredit dan Detail", "field": "Pembayaran kelebihan (jika ada) akibat penyesuaian over tolerance produksi", "route": "ttf", "appr": [], "note": "Informasi dari KYC; tetap ada approval JSO (Kasus 3B, step 3)", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Metode Penukaran Faktur", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Nomor wa/email untuk tukar faktur", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Apakah dokumen di upload ke website atau google drive customer", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Link Website atau Google Drive Customer", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Apakah Dokumen Fisik Tetap Dikirim", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Atas Nama untuk Surat Jalan dan Invoice", "route": "ttf", "appr": [], "note": "", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Tipe Pembayaran", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Waktu dan Detail Penagihan", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Pengajuan Kredit dan Detail", "field": "Catatan", "route": "ttf", "appr": [], "note": "Informasi dari KYC", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "Jumlah Karyawan", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "Jenis Produk", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "Rata2 Transaksi Pembelian per Bulan (Ton)", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "Rata2 Transaksi Pembelian per Bulan (Rp)", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "Brand", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "Place of Business", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "Lama Usaha Berdiri", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "No. of Outlet", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}, {"sec": "Kategori Bisnis (KYC) (Khusus HORE)", "field": "No. of Regions", "route": "direct", "appr": ["CC Staff", "CC Coor"], "note": "Sales edit sendiri di Closio, tetap ada approval; KYC perubahan informasi", "sap": false}];
 const WHO = {
-  md1:'[PIC MD 1]', md2:'[PIC MD 2]', coord:'CC Coord', hoc:'HOC', md:'Tim MD (grup)', central:'CC Central', toga:'Mas Toga',
+  md1:'[PIC MD 1]', md2:'[PIC MD 2]', coord:'CC Coordinator', hoc:'HOC', hocb:'HOC sebelum', hocs:'HOC sesudah', md:'Master Data', central:'CC Central', billing:'Team Billing', sa:'Sales Finance Analyst', san:'Sales Analyst', sfb:'Sales Finance BP'
 };
 const ROUTES = {
   direct:{t:'Edit langsung oleh Sales',c:'var(--direct)',to:'#field',d:'Sales edit sendiri di Closio, tetap ada approval.'},
   regist:{t:'Regist ulang',c:'var(--regist)',d:'Tidak bisa diedit. Customer didaftarkan ulang.'},
   ba:{t:'Jalur BA',c:'var(--ba)',to:'#ba',d:'Pengajuan pakai BA yang sudah full ttd.'},
   jso:{t:'Tanpa BA, approval JSO',c:'var(--jso)',to:'#jso',d:'Email ke MD, MD edit, approval JSO sampai HOC.'},
-  ttf:{t:'Info TTF, tanpa approval',c:'var(--ttf)',to:'#ttf',d:'Email info perubahan, MD edit, tim billing diinfo.'},
-  filemon:{t:'Request Filemon / Bu Rinta',c:'var(--direct)',d:'Diajukan ke Pak Filemon atau Bu Rinta.'},
-  none:{t:'Belum ada jalur',c:'var(--direct)',d:'Belum diatur di matrix. Tanyakan ke MD.'},
+  ttf:{t:'TTF - Tanpa BA',c:'var(--ttf)',to:'#ttf',d:'Email info perubahan, MD edit, tim billing diinfo.'},
+  none:{t:'-',c:'var(--direct)',d:'-'},
 };
-const SIG = ['','Terima kasih.','[Nama Sales] | [Unit/Cabang] | [No. HP]'];
+const SIG = ['','Terima kasih.','[Nama Sales] | [Unit] | [No. HP]'];
 const CASES = {
- lost:{ c:'var(--lost)', tab:'1 · Cust Lost', tag:'Kasus 1', title:'Reaktivasi customer lost',
-  lead:'Customer yang tidak transaksi 3 bulan atau lebih jadi lost. Kalau Sales mau memakai ID customer itu lagi, ajukan reaktivasi lewat email ini.',
-  to:[WHO.md1,WHO.md2], cc:[WHO.coord,WHO.hoc,WHO.md],
+ lost:{ c:'var(--lost)', tab:'1. Cust Lost', tag:'Kasus 1', title:'Reaktivasi Customer Lost',
+  card:'Customer dengan status "Lost" yang sudah tidak bertransaksi >= 3 bulan perlu dilakukan re-KYC.',
+  lead:'Customer dengan status "Lost" yang sudah tidak bertransaksi >= 3 bulan akan rutin diblock setiap bulan berdasarkan data Sales Analyst. Jika Sales ingin menggunakan ID atas "Customer Lost" wajib dilakukan re-KYC, ajukan reaktivasi customer melalui email.',
   steps:[
-   {who:'Sales',what:'Kirim email pengajuan reaktivasi (format di bawah). Satu email untuk satu customer.'},
-   {who:'CC Coord',what:'Wajib reply di thread yang sama dan tag CC Unit yang di-assign.',tag:'wajib'},
+   {who:'Sales',what:'Kirim email pengajuan reaktivasi (format di bawah).'},
+   {who:'CC Coordinator',what:'Wajib reply di thread yang sama dan tag CC Unit yang di-assign.',tag:'wajib'},
    {who:'CC Unit',what:'Lakukan re-KYC, lalu reply email dengan hasil konfirmasi.'},
    {who:'HOC',what:'Reply email: approve.'},
-   {who:'MD',what:'Unblock ID customer begitu HOC approve. Tidak perlu menunggu pihak lain.'},
+   {who:'MD',what:'Unblock ID Customer jika poin 3 dan 4 memenuhi.'},
   ],
-  subject:'[REAKTIVASI CUST LOST] [ID Cust] - [Nama Toko] - [Unit/Cabang]',
-  body:[
-   'Dear Tim MD, CC Coord, dan Bapak/Ibu HOC,','',
-   'Mohon bantuan reaktivasi ID customer lost berikut supaya bisa dipakai kembali.','',
-   'DATA CUSTOMER',
-   '- ID Customer       : [ID Cust]',
-   '- Nama Toko         : [Nama Toko]',
-   '- Nama Owner/PIC    : [Nama Owner/PIC]',
-   '- No. Telepon       : [No. Telepon]',
-   '- Unit/Cabang       : [Unit/Cabang]',
-   '- Channel           : [Channel]',
-   '- Transaksi terakhir: [Bulan-Tahun] ([x] bulan tidak transaksi)','',
-   'ALASAN DAN RENCANA',
-   '- Alasan reaktivasi : [Alasan]',
-   '- Rencana transaksi : [Produk / estimasi volume / jadwal]','',
-   'PERMINTAAN',
-   '1. CC Coord: mohon tag CC Unit untuk re-KYC.',
-   '2. CC Unit: mohon re-KYC dan reply hasil konfirmasinya.',
-   '3. HOC: mohon approve di thread ini setelah re-KYC selesai.',
-   '4. MD: mohon unblock setelah HOC approve.',...SIG],
-  attach:['Bukti pendukung kalau ada (chat/WA customer, PO, atau foto toko terbaru)'],
+  mails:[
+   {title:'Contoh 1 · Satu customer', to:[WHO.coord,WHO.md], cc:[WHO.hoc,WHO.sa,WHO.sfb],
+    subject:'REAKTIVASI CUST LOST - ID CUSTOMER - CUSTOMER NAME',
+    body:[
+     'Dear Bapak/Ibu,','',
+     'Mohon bantuannya untuk reaktivasi ID customer berikut untuk bisa digunakan kembali.','',
+     'DATA CUSTOMER',
+     '- ID Customer : [ID Cust]',
+     '- Customer Name : [Customer Name]',
+     '- Channel : [Channel]',
+     '- Unit : [Unit]',
+     '- Alasan Reaktivasi : [Alasan Reaktivasi]',
+     '- Rencana Transaksi : [Produk / estimasi volume / jadwal]',...SIG]},
+   {title:'Contoh 2 · Banyak ID dalam satu group/brand', to:[WHO.coord,WHO.md], cc:[WHO.hoc,WHO.sa,WHO.sfb],
+    subject:'REAKTIVASI CUST LOST - CUSTOMER GROUP/BRAND NAME',
+    body:[
+     'Dear Bapak/Ibu,','',
+     'Mohon bantuannya untuk reaktivasi ID customer berikut untuk bisa digunakan kembali.','',
+     'DATA CUSTOMER',
+     '- List ID Customer & Customer Name :',
+     '[2XXXXXXXX1 - Customer A]',
+     '[2XXXXXXXX2 - Customer B]',
+     '[2XXXXXXXX3 - Customer C]','',
+     
+     '- Channel : [Channel]',
+     '- Unit : [Unit]',
+     '- Alasan Reaktivasi : [Alasan Reaktivasi]',
+     '- Rencana Transaksi : [Produk / estimasi volume / jadwal]',...SIG]},
+  ],
+  attach:['Sales : bukti pendukung jika ada (chat/WA permintaan Customer atau PO resmi Customer)','CC Unit: Wajib melampirkan bukti komunikasi dengan customer melalui chat/WhatsApp yang menunjukkan hasil re-KYC.'],
   notes:['Jangan ganti subjek dan jangan buat email baru. Semua pihak reply di thread ini supaya riwayat approval satu tempat.','Jangan transaksi memakai ID itu sebelum MD konfirmasi unblock.']},
 
- ba:{ c:'var(--ba)', tab:'2A · Pakai BA', tag:'Kasus 2A', title:'Edit data Closio dengan BA',
-  lead:'Untuk perubahan yang memang diajukan lewat BA, misalnya pindah channel, pindah segmen, atau perubahan plafon dan TOP. Kirim hanya setelah BA full approve dan ttd.',
-  to:[WHO.md1,WHO.md2], cc:[WHO.coord,WHO.hoc,WHO.md],
+ ba:{ c:'var(--ba)', tab:'2. Pakai BA', tag:'Kasus 2', title:'Perubahan Informasi Customer dengan BA',
+  card:'Khusus untuk perubahan channel, segmentasi usaha, plafon, dan TOP.',
+  lead:'Khusus untuk perubahan channel, segmentasi usaha, plafon, dan TOP diajukan dengan BA. Kirim BA setelah full approve (tanda tangan lengkap) sesuai dengan ketentuan.',
   steps:[
-   {who:'Sales',what:'Pastikan BA sudah full approve dan ttd lengkap. Lalu kirim email dengan BA terlampir.',tag:'cek dulu'},
-   {who:'MD',what:'Cek BA dan tanda tangan. Kalau dokumen dan ttd lengkap, MD edit atau revisi data di Closio.'},
+   {who:'Sales',what:'Pastikan BA sudah full approve dan ttd lengkap. Lalu kirim email dengan BA terlampir.'},
+   {who:'MD',what:'Cek BA, kelengkapan tandatangan, dan kelengkapan dokumen. Jika sudah lengkap MD update informasi di Closio Web dan SAP'},
    {who:'MD',what:'Kalau belum lengkap, email dikembalikan ke Sales dan tidak diproses.'},
   ],
-  subject:'[EDIT DATA - BA] [ID Cust] - [Nama Toko] - [Field yang diubah]',
-  body:[
-   'Dear Tim MD,','',
-   'Mohon bantuan edit data Closio sesuai BA terlampir. BA sudah full approve dan ttd lengkap.','',
-   'DATA CUSTOMER',
-   '- ID Customer : [ID Cust]',
-   '- Nama Toko   : [Nama Toko]',
-   '- Unit/Cabang : [Unit/Cabang]',
-   '- Jenis BA    : [Pindah Channel / Pindah Segmen / Perubahan Plafon & TOP / lainnya]',
-   '- No. / tgl BA: [No. BA] / [dd-mm-yyyy]','',
-   'PERUBAHAN YANG DIMINTA',
-   '1. [Field]: [Data lama]  >>  [Data baru]',
-   '2. [Field]: [Data lama]  >>  [Data baru]','',
-   'Alasan: [Alasan singkat]',
-   'Berlaku mulai: [dd-mm-yyyy]',...SIG],
-  attach:['BA full approve dan ttd lengkap (PDF)','Dokumen pendukung sesuai jenis BA'],
-  notes:['MD hanya mengedit kalau dokumen dan ttd lengkap.','Lampiran hanya boleh ditambah. File lama tidak boleh dihapus atau diganti.']},
-
- jso:{ c:'var(--jso)', tab:'2B · Tanpa BA, JSO', tag:'Kasus 2B', title:'Edit data tanpa BA, approval JSO',
-  lead:'Untuk field yang tidak bisa diedit Sales dan tidak memakai BA, tetapi tetap butuh approval JSO sampai HOC. Contoh: nama toko, foto toko, NIB/SIUP, akta, surat kuasa, surat syarat dan ketentuan.',
-  to:[WHO.md], cc:[WHO.central],
-  steps:[
-   {who:'Sales',what:'Kirim email ke MD, CC Central, dengan lampiran sesuai kebutuhan.'},
-   {who:'MD',what:'Edit atau revisi data di Closio sesuai pengajuan.'},
-   {who:'JSO sampai HOC',what:'Approval berjalan mengikuti approval matrix field tersebut (cek di tab Cek Field).'},
+  mails:[
+   {title:'Skenario 1 · Perubahan Channel / Segmentasi Usaha', to:[WHO.coord,WHO.md], cc:[WHO.hocb,WHO.hocs,WHO.sa,WHO.sfb,WHO.san],
+    subject:'UPDATE INFORMASI (CHANNEL/SEGMENTASI USAHA) - ID CUSTOMER - CUSTOMER NAME',
+    body:[
+     'Dear Bapak/Ibu,','',
+     'Mohon bantuannya untuk dapat melakukan update informasi (Channel/Segmentasi Usaha) sesuai BA terlampir.','',
+     'DATA CUSTOMER',
+     '- ID Customer : [ID Cust]',
+     '- Customer Name : [Customer Name]',
+     '- Channel/Segmen sebelum : [Channel/Segmen sebelum]',
+     '- Channel/Segmen sesudah : [Channel/Segmen sesudah]',...SIG]},
+   {title:'Skenario 2 · Perubahan Plafon & TOP', to:[WHO.coord,WHO.md], cc:[WHO.hoc,WHO.sa,WHO.sfb],
+    subject:'UPDATE INFORMASI PLAFON & TOP - [QSR/HORE/FC LOCAL/CATERING/INDUSTRY&BAKERY/TRADER]',
+    body:[
+     'Dear Bapak/Ibu,','',
+     'Mohon bantuannya untuk dapat melakukan update informasi Plafon & TOP dari Channel [QSR/HORE/FC LOCAL/CATERING/INDUSTRY&BAKERY/TRADER] sesuai BA terlampir.',...SIG]},
   ],
-  subject:'[EDIT DATA - JSO] [ID Cust] - [Nama Toko] - [Field yang diubah]',
-  body:[
-   'Dear Tim MD,','',
-   'Mohon bantuan edit data Closio berikut. Perubahan ini tidak memakai BA dan akan melalui approval JSO sampai HOC.','',
-   'DATA CUSTOMER',
-   '- ID Customer : [ID Cust]',
-   '- Nama Toko   : [Nama Toko]',
-   '- Unit/Cabang : [Unit/Cabang]','',
-   'PERUBAHAN YANG DIMINTA',
-   '1. [Field]: [Data lama]  >>  [Data baru]',
-   '2. [Field]: [Data lama]  >>  [Data baru]','',
-   'Alasan: [Alasan singkat]',
-   'Dokumen terlampir: [daftar lampiran]',...SIG],
-  attach:['Dokumen pendukung sesuai field (mis. NIB/SIUP, akta, surat kuasa, foto)','Foto atau dokumen baru ditambahkan, bukan menggantikan yang lama'],
-  notes:['Lampiran hanya boleh ditambah. File lama tidak boleh dihapus atau diganti.','Kalau field-nya butuh BA (channel, segmen, plafon, TOP), pakai Kasus 2A.']},
+  attach:['BA full approve dan ttd lengkap (PDF)','Dokumen pendukung sesuai jenis BA'],
+  notes:['MD hanya melakukan update kalau dokumen dan ttd lengkap.']},
 
- ttf:{ c:'var(--ttf)', tab:'2C · Info TTF', tag:'Kasus 2C', title:'Perubahan info TTF dan penagihan',
-  lead:'Untuk perubahan tanpa BA dan tanpa approval JSO, yaitu informasi dari customer soal TTF, dokumen penagihan, dokumen driver, dan sejenisnya.',
-  to:[WHO.coord,WHO.toga,WHO.md1,WHO.md], cc:[WHO.central],
+ jso:{ c:'var(--jso)', tab:'3A. Tanpa BA', tag:'Kasus 3A', title:'Perubahan Informasi Customer tanpa BA',
+  card:'Untuk field yang tidak dapat diedit langsung oleh Sales tanpa menggunakan BA, tetapi tetap melewati approval di JSO sampai HOC.',
+  lead:'Untuk field yang tidak dapat diedit langsung oleh Sales tanpa menggunakan BA, tetapi tetap melewati approval di JSO sampai HOC. Detail field apa saja yang masuk ke kasus 3A dapat dilihat pada tab "Cek Field".',
+  steps:[
+   {who:'Sales',what:'Kirim email ke Master Data dan CC Central, CC HOC dan Sales Finance Analyst, dengan lampiran sesuai kebutuhan.'},
+   {who:'MD',what:'Edit atau revisi data di Closio sesuai pengajuan.'},
+   {who:'JSO',what:'Pengajuan dari Closio oleh MD akan masuk ke JSO untuk proses approval. Matrix approval dapat dicek pada tab "Cek Field".'},
+  ],
+  mails:[
+   {to:[WHO.md,WHO.central], cc:[WHO.hoc,WHO.sa],
+    subject:'UPDATE INFORMASI CLOSIO - ID CUSTOMER - CUSTOMER NAME',
+    body:[
+     'Dear Bapak/Ibu,','',
+     'Mohon bantuannya untuk dapat melakukan update informasi di Closio.','',
+     'DATA CUSTOMER',
+     '- ID Customer : [ID Cust]',
+     '- Customer Name : [Customer Name]',
+     '- Channel : [Channel]',
+     '- Unit : [Unit]',
+     '- Alasan Perubahan : [Alasan Perubahan]','',
+     'PERUBAHAN INFORMASI',
+     '- [Field] : [Data/Dokumen sebelum]',
+     '- [Field] : [Data/Dokumen sesudah]',...SIG]},
+  ],
+  attach:['Dokumen pendukung sesuai field (mis. NIB/SIUP, akta, surat kuasa, foto)'],
+  notes:['Kalau field-nya butuh BA (channel, segmen, plafon, TOP), pakai Kasus 2.']},
+
+ ttf:{ c:'var(--ttf)', tab:'3B. Tanpa BA, TTF', tag:'Kasus 3B', title:'Perubahan Informasi Penagihan Customer',
+  card:'Khusus untuk perubahan metode TTF, dokumen penagihan, nomor penagihan, serta jenis dokumen yang dibawa dan dikembalikan oleh driver, dan informasi terkait lainnya.',
+  lead:'Khusus untuk perubahan metode TTF, dokumen penagihan, nomor penagihan, serta jenis dokumen yang dibawa dan dikembalikan oleh driver, dan informasi terkait lainnya.',
   steps:[
    {who:'Sales',what:'Kirim email. Lampirkan email, WA, atau informasi perubahan TTF dari customer kalau ada.'},
-   {who:'MD',what:'Edit atau revisi data di Closio.'},
-   {par:true,what:'Dikerjakan bersamaan setelah itu:',items:[
-     {who:'CC Coord',what:'Wajib menginfokan perubahan TTF ke tim billing.'},
-     {who:'Mas Toga',what:'Update data TTF di SharePoint.'}]},
+   {who:'MD',what:'Edit atau revisi data di Closio sesuai pengajuan.'},
+   {who:'JSO',what:'Khusus field "Pembayaran kelebihan (jika ada) akibat penyesuaian over tolerance produksi": pengajuan dari Closio oleh MD akan masuk ke JSO untuk proses approval. Matrix approval dapat dicek pada tab "Cek Field".'},
+   {who:'CC Coordinator',what:'Wajib menginformasikan perubahan TTF ke tim Billing.',tag:'wajib'},
   ],
-  subject:'[INFO TTF] [ID Cust] - [Nama Toko] - [Yang berubah]',
-  body:[
-   'Dear Tim MD, CC Coord, dan Mas Toga,','',
-   'Mohon bantuan update informasi TTF/penagihan customer berikut sesuai informasi dari customer.','',
-   'DATA CUSTOMER',
-   '- ID Customer : [ID Cust]',
-   '- Nama Toko   : [Nama Toko]',
-   '- Unit/Cabang : [Unit/Cabang]','',
-   'PERUBAHAN INFORMASI',
-   '1. [Field, mis. Metode Penukaran Faktur]: [Data lama]  >>  [Data baru]',
-   '2. [Field]: [Data lama]  >>  [Data baru]','',
-   'Sumber informasi: [Email / WA customer, nama dan tanggal]',
-   'Berlaku mulai: [dd-mm-yyyy]','',
-   'PERMINTAAN',
-   '- MD: mohon edit data di Closio.',
-   '- CC Coord: mohon info perubahan ke tim billing.',
-   '- Mas Toga: mohon update data TTF di SharePoint.',...SIG],
+  mails:[
+   {to:[WHO.md,WHO.central], cc:[WHO.coord,WHO.hoc,WHO.sa],
+    subject:'UPDATE INFORMASI TTF - ID CUSTOMER - CUSTOMER NAME',
+    body:[
+     'Dear Bapak/Ibu,','',
+     'Mohon bantuannya untuk dapat melakukan update informasi TTF di Closio sesuai informasi dari customer.','',
+     'DATA CUSTOMER',
+     '- ID Customer : [ID Cust]',
+     '- Customer Name : [Customer Name]',
+     '- Channel : [Channel]',
+     '- Unit : [Unit]',
+     '- Alasan Perubahan : [Alasan Perubahan]',
+     '- Berlaku Mulai : [dd-mm-yyyy]','',
+     'PERUBAHAN INFORMASI',
+     '- [Field] : [Data/Dokumen sebelum]',
+     '- [Field] : [Data/Dokumen sesudah]','',
+     'SUMBER INFORMASI',
+     '- Nama Customer : [Nama Customer]',
+     '- Jabatan : [Jabatan]',
+     '- No WA : [No WA]',
+     '- Email : [Email]',...SIG]},
+  ],
   attach:['Email, WA, atau informasi perubahan TTF dari customer (kalau ada)'],
-  notes:['CC Coord wajib memberi tahu tim billing. Tanpa itu penagihan bisa memakai data lama.']},
+  notes:['CC Coordinator wajib memberi tahu tim Billing. Tanpa itu penagihan bisa memakai data lama.']},
 };
 const ORDER=['lost','ba','jso','ttf'];
 const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
@@ -246,26 +265,42 @@ function copy(text,btn){
   const fb=()=>{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){btn.textContent='Salin manual'}t.remove()};
   try{navigator.clipboard.writeText(text).then(done,fb)}catch(e){fb()}
 }
+const TICK='✓';
+const MX_COLS=['RSO/KAO','CC Coordinator','HoC','CC Nasional','Sales Finance BP','Head of KA/Hore/GS','Head Sales Nasional','Head Division'];
+const MX_ROWS=[[1,1,1,0,0,0,0,0],[1,1,1,1,0,1,0,0],[1,1,1,0,1,1,1,0],[1,1,1,0,1,1,1,1]];
+function mxTable(title,label,rows){
+  return '<h3>'+title+'</h3><div class="tw"><table style="min-width:720px"><thead><tr><th>'+label+'</th><th>Pemohon<br>Sales</th>'+MX_COLS.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'
+   +rows.map((r,i)=>'<tr><td><b>'+esc(r)+'</b></td><td>'+TICK+'</td>'+MX_ROWS[i].map(v=>'<td>'+(v?TICK:'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function matrixView(){
+  const ch=['RSO/KAO','HoC','Sales Analyst','Head of Key Acct / Head of Hore / Head of General Sales'];
+  return '<h2 style="margin-top:32px">Approval matrix</h2>'
+   +mxTable('Perubahan Plafon','Plafon',['<50 Jt','>50 - 200 Jt','>200 - 500 Jt','>500 Jt'])
+   +mxTable('Perubahan TOP','TOP',['1 - 7 hari','8 - 14 hari','15 - 30 hari','>30 hari'])
+   +'<p class="small">Approval disesuaikan dengan tingkat risiko.</p>'
+   +'<h3>Perubahan Channel dan Segmentasi Usaha</h3><div class="tw"><table style="min-width:620px"><thead><tr><th>Urutan</th>'+ch.map((c,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr></thead><tbody><tr><td><b>Approver</b></td>'+ch.map(c=>'<td>'+c+'</td>').join('')+'</tr></tbody></table></div>'
+   +'<p class="small">Untuk RSO/KAO, HoC, dan Head, sebutkan PIC sebelum dan sesudah perubahan. Sales memilih Head yang sesuai kebutuhan.</p>';
+}
+function mailBlock(x,m,i){
+  return (m.title?'<h4 class="mt">'+esc(m.title)+'</h4>':'')
+   +'<div class="mail"><div class="mailhead"><div class="kv"><span>To</span>'+chips(m.to,x.c)+'<span>CC</span>'+chips(m.cc,x.c)+'<span>Subjek</span><div>'+hl(m.subject)+'</div></div></div><pre class="mailbody">'+hl(m.body.join('\n'))+'</pre>'
+   +'<div class="bar"><button class="primary" data-copy="all" data-i="'+i+'">Salin semua</button><button data-copy="subject" data-i="'+i+'">Salin subjek</button><button data-copy="body" data-i="'+i+'">Salin isi email</button></div></div>';
+}
 function caseView(k){
-  const x=CASES[k], body=x.body.join('\n');
-  const all='To: '+x.to.join('; ')+'\nCC: '+x.cc.join('; ')+'\nSubject: '+x.subject+'\n\n'+body;
+  const x=CASES[k];
   const steps=x.steps.map((s,i)=>{
-    if(s.par) return '<li><span class="n">'+(i+1)+'</span><div class="step"><span class="who">Paralel</span><p>'+esc(s.what)+'</p><div class="par">'+s.items.map(p=>'<div><b>'+esc(p.who)+'</b> · '+esc(p.what)+'</div>').join('')+'</div></div></li>';
     return '<li><span class="n">'+(i+1)+'</span><div class="step"><span class="who">'+esc(s.who)+'</span>'+(s.tag?' <span class="pill">'+s.tag+'</span>':'')+'<p>'+esc(s.what)+'</p></div></li>';
   }).join('');
   return '<section class="view" id="v-'+k+'" style="--c:'+x.c+'"><span class="tag">'+x.tag+'</span><h2>'+x.title+'</h2><p class="lead">'+x.lead+'</p>'
-   +(k!=='lost'?'<span class="pill">Berlaku saat fitur edit Closio naik ke production</span>':'')
    +'<h3>Alur</h3><div class="box"><ol class="flow">'+steps+'</ol></div>'
-   +'<h3>Format email</h3><div class="mail"><div class="mailhead"><div class="kv"><span>To</span>'+chips(x.to,x.c)+'<span>CC</span>'+chips(x.cc,x.c)+'<span>Subjek</span><div>'+hl(x.subject)+'</div></div></div><pre class="mailbody">'+hl(body)+'</pre>'
-   +'<div class="bar"><button class="primary" data-copy="all">Salin semua</button><button data-copy="subject">Salin subjek</button><button data-copy="body">Salin isi email</button></div></div>'
+   +'<h3>Format email</h3>'+x.mails.map((m,i)=>mailBlock(x,m,i)).join('')
    +'<h3>Lampiran</h3><div class="box"><ul class="check">'+x.attach.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></div>'
-   +x.notes.map(n=>'<div class="warn">'+esc(n)+'</div>').join('')+'</section>';
+   +x.notes.map(n=>'<div class="warn">'+esc(n)+'</div>').join('')+(k==='ba'?matrixView():'')+'</section>';
 }
 function startView(){
   return '<section class="view" id="v-mulai"><h2>Mulai dari sini</h2><p class="lead">Aturan yang berlaku di semua pengajuan:</p>'
-  +'<div class="box"><ul class="rules"><li><b>Satu email, satu customer.</b> Jangan gabung beberapa customer.</li><li><b>Pakai subjek dari format</b>, dengan kode di depan dan ID customer di dalamnya.</li><li><b>Semua balasan di thread yang sama.</b> Jangan buat email baru untuk follow-up.</li><li><b>Lampiran hanya boleh ditambah.</b> File lama tidak boleh dihapus atau diganti.</li><li><b>Isi bagian berwarna kuning.</b> Hapus baris yang tidak relevan.</li></ul></div>'
-  +'<h3>Situasi kamu</h3><div class="q"><div><i>1</i><span>ID customer sudah lost (tidak transaksi 3 bulan atau lebih) dan mau dipakai lagi?</span></div><div><i>2</i><span>Mau ubah data customer, dan ada BA?</span></div><div><i>3</i><span>Mau ubah data, tanpa BA, perlu approval JSO?</span></div><div><i>4</i><span>Mau ubah info TTF atau penagihan, tanpa BA dan tanpa approval JSO?</span></div></div>'
-  +'<div class="grid">'+ORDER.map((k,i)=>{const x=CASES[k];return '<a class="card" href="#'+k+'" style="--c:'+x.c+'"><span class="tag">'+x.tag+'</span><b>'+x.title+'</b><span>'+x.lead.split('. ')[0]+'.</span></a>'}).join('')+'</div>'
+  +'<div class="box"><ul class="rules"><li><b>Pakai subjek dari format</b>, dengan kode di depan dan ID customer di dalamnya.</li><li><b>Semua balasan di thread yang sama.</b> Jangan buat email baru untuk follow-up.</li><li><b>Isi bagian berwarna kuning.</b> Hapus baris yang tidak relevan.</li></ul></div>'
+  +'<div class="grid">'+ORDER.map((k,i)=>{const x=CASES[k];return '<a class="card" href="#'+k+'" style="--c:'+x.c+'"><span class="tag">'+x.tag+'</span><b>'+x.title+'</b><span>'+x.card+'</span></a>'}).join('')+'</div>'
   +'<div class="warn" style="--c:var(--regist)">Tidak tahu field-nya masuk jalur mana? Buka tab <b>Cek Field</b> dan cari nama field-nya.</div></section>';
 }
 function fieldView(){
@@ -294,8 +329,8 @@ document.getElementById('tabs').innerHTML=TABS.map(t=>'<a href="#'+t[0]+'" data-
 document.getElementById('fq').oninput=renderFields;document.getElementById('fr').onchange=renderFields;renderFields();
 document.getElementById('main').addEventListener('click',e=>{
   const b=e.target.closest('[data-copy]'); if(!b) return;
-  const v=b.closest('.view'), k=v.id.slice(2), x=CASES[k], body=x.body.join('\n'), m=b.dataset.copy;
-  copy(m==='subject'?x.subject:m==='body'?body:'To: '+x.to.join('; ')+'\nCC: '+x.cc.join('; ')+'\nSubject: '+x.subject+'\n\n'+body,b);
+  const v=b.closest('.view'), k=v.id.slice(2), x=CASES[k], em=x.mails[+b.dataset.i||0], body=em.body.join('\n'), m=b.dataset.copy;
+  copy(m==='subject'?em.subject:m==='body'?body:'To: '+em.to.join('; ')+'\nCC: '+em.cc.join('; ')+'\nSubject: '+em.subject+'\n\n'+body,b);
 });
 function route(){
   let h=(location.hash||'#mulai').slice(1); if(!TABS.some(t=>t[0]===h)) h='mulai';
