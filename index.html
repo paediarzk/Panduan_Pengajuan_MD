@@ -260,8 +260,8 @@ const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
 const hl=s=>esc(s).replace(/\[[^\]]+\]/g,m=>/^\[[A-Z &-]+\]$/.test(m)?m:'<span class="ph">'+m+'</span>');
 const chips=(a,c)=>'<div class="chips">'+a.map(x=>'<span class="chip'+(x.indexOf('[')===0||x.indexOf('MD')>-1?' md':'')+'" style="--c:'+c+'">'+esc(x)+'</span>').join('')+'</div>';
 function copy(text,btn){
-  const done=()=>{const o=btn.dataset.l||btn.textContent;btn.dataset.l=o;btn.textContent='Tersalin';setTimeout(()=>btn.textContent=o,1600)};
-  const fb=()=>{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){btn.textContent='Salin manual'}t.remove()};
+  const done=()=>{const o=btn.dataset.l||btn.textContent;btn.dataset.l=o;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1600)};
+  const fb=()=>{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){btn.textContent='Copy manually'}t.remove()};
   try{navigator.clipboard.writeText(text).then(done,fb)}catch(e){fb()}
 }
 const TICK='✓';
@@ -282,8 +282,8 @@ function matrixView(){
 }
 function mailBlock(x,m,i){
   return (m.title?'<h4 class="mt">'+esc(m.title)+'</h4>':'')
-   +'<div class="mail"><div class="mailhead"><div class="kv"><span>To</span>'+chips(m.to,x.c)+'<span>CC</span>'+chips(m.cc,x.c)+'<span>Subjek</span><div>'+hl(m.subject)+'</div></div></div><pre class="mailbody">'+hl(m.body.join('\n'))+'</pre>'
-   +'<div class="bar"><button class="primary" data-copy="all" data-i="'+i+'">Salin semua</button><button data-copy="subject" data-i="'+i+'">Salin subjek</button><button data-copy="body" data-i="'+i+'">Salin isi email</button></div></div>';
+   +'<div class="mail"><div class="mailhead"><div class="kv"><span>To</span>'+chips(m.to,x.c)+'<span>CC</span>'+chips(m.cc,x.c)+'<span>Subject</span><div>'+hl(m.subject)+'</div></div></div><pre class="mailbody">'+hl(m.body.join('\n'))+'</pre>'
+   +'<div class="bar"><button class="primary" data-copy="all" data-i="'+i+'">Copy all</button><button data-copy="subject" data-i="'+i+'">Copy subject</button><button data-copy="body" data-i="'+i+'">Copy email body</button></div></div>';
 }
 function caseView(k){
   const x=CASES[k];
